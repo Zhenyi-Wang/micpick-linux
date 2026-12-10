@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=MicPick
+GenericName=Phone microphone receiver
+Comment=Use an Android phone as this computer's microphone (Bluetooth, fully offline)
+Exec=systemctl --user start micpick-receiver
+Icon=micpick
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupNotify=false
+Actions=stop;
+
+[Desktop Action stop]
+Name=Stop service
+Exec=systemctl --user stop micpick-receiver
