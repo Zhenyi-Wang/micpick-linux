@@ -13,6 +13,11 @@
                                     (BlueZ Profile1)       MicPickSink  "MicPick Microphone"
 ```
 
+> **ℹ️ 本项目由 AI 主导开发。** 人工仅参与了功能性测试，可能没有能力
+> 处理 issue 或审阅 PR；开发与调试经验已沉淀在
+> [docs/2026-12-10_porting-pitfalls.md](docs/2026-12-10_porting-pitfalls.md)。
+> 遇到问题时，建议先 fork 本仓库、用你的 AI 助手协助排查，再考虑提 issue。
+
 ## 功能
 
 - 系统级虚拟麦克风 **MicPick Microphone**：浏览器、Discord、OBS 等直接选用。
