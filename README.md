@@ -1,0 +1,98 @@
+# MicPick Linux receiver
+
+[中文说明](README.zh-CN.md)
+
+Use an Android phone as a **real microphone** for your Linux desktop over
+Bluetooth — fully offline. This is an **unofficial** Linux receiver for
+[MicPick](https://github.com/MahdiyDev/MicPick) (which ships Windows-only);
+the phone runs the original MicPick APK unchanged, and this project
+implements the PC side from the publicly documented
+[wire protocol](https://github.com/MahdiyDev/MicPick/blob/main/protocol/PROTOCOL.md).
+
+```
+phone (MicPick APK) ──Bluetooth RFCOMM──▶ receiver ──▶ pacat ──▶ null-sink ──▶ virtual-source ──▶ apps
+                                         (BlueZ Profile1)        MicPickSink    "MicPick Microphone"
+```
+
+## Features
+
+- A real system microphone: **MicPick Microphone** works in browsers,
+  Discord, OBS — anything that captures audio.
+- Phone mic / phone playback audio / mixed stereo, PCM 16–48 kHz.
+- Tray icon + status panel: live input level meter, packet/loss counters,
+  latency & RTT.
+- Start/stop the phone mic, speaker monitor, pause/resume the service —
+  all from the tray menu.
+- Auto-reconnect with same-session replacement; self-healing when
+  bluetoothd restarts (re-registers within seconds).
+- Multi-language UI (English, 简体中文) with drop-in language packs.
+- Protocol implementation byte-verified against upstream's official test
+  vectors (fetched on first test run).
+
+## Requirements
+
+- **Tested on:** Debian 13 (trixie), GNOME 48, Wayland, PipeWire 1.4.
+  Should work on any Linux desktop with: BlueZ 5, PipeWire *or*
+  PulseAudio, a tray (AppIndicator/KStatusNotifierItem), a Bluetooth
+  Classic adapter.
+- Python 3.11+ with PyGObject (`python3-gi`) and
+  `gir1.2-ayatanaappindicator3-0.1`; `pulseaudio-utils` (pactl/pacat).
+  No pip dependencies.
+- GNOME users need the AppIndicator extension enabled (Ubuntu ships it;
+  vanilla GNOME: install `gnome-shell-extension-appindicator`).
+- Phone: Android 8+ with the official MicPick APK.
+
+## Install / uninstall
+
+```bash
+git clone https://github.com/<you>/micpick-linux.git
+cd micpick-linux
+./install.sh      # user-level: systemd service + icons + launcher entry
+./uninstall.sh    # to remove
+```
+
+## Usage
+
+1. Pair the phone with the computer once (GNOME Settings → Bluetooth).
+2. Phone: MicPick app → **Connect** → **Start mic**.
+3. Pick **MicPick Microphone** as the input device in any app.
+
+Tray icon: colored logo = connected, grayscale = waiting. The panel
+(right-click → *Open status panel*) shows state, format, packets,
+latency and a live level meter. *Stop service* pauses receiving while
+keeping the GUI; *Quit MicPick* exits for real. In-app language switch
+at the bottom of the panel; extra languages are drop-in files in
+`i18n/`.
+
+## Docs
+
+- [Porting pitfalls](docs/2026-12-10_porting-pitfalls.md) — the traps hit
+  while building this: BlueZ `RegisterProfile` uint16 channel gotcha,
+  pairing agents, bluetoothd restart handling, PipeWire
+  `module-pipe-source` flakiness, Wayland raise/position limits.
+
+## Tests
+
+```bash
+python3 test_protocol.py
+```
+
+Decodes and byte-for-byte re-encodes all 13 official upstream test
+vectors (downloaded on first run), plus stream resync checks.
+
+## Known limitations
+
+- PCM16 only; OPUS is declined during negotiation (the phone falls back).
+- No Windows-side voice processing (rumble filter / mic boost) — plain
+  passthrough.
+- Receiver is "Phase 2" per the protocol spec: statistics only, no
+  jitter buffer / PLC (a small bounded queue drops oldest on backlog).
+
+## License & credits
+
+This code is released under the [MIT License](LICENSE). It is an
+independent implementation of the publicly documented MicPick protocol —
+no upstream code is included (the upstream repository carries no
+license, so its test vectors are downloaded at runtime rather than
+redistributed, and the icon here is original artwork). MicPick belongs to
+its respective owner; this project is unofficial and not affiliated.
