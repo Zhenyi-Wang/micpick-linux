@@ -6,6 +6,7 @@ Comment=Use an Android phone as this computer's microphone (Bluetooth, fully off
 Exec=systemctl --user start micpick-receiver
 Icon=micpick
 Terminal=false
+StartupWMClass=micpick
 Categories=AudioVideo;Audio;
 StartupNotify=false
 Actions=stop;

@@ -996,6 +996,10 @@ HOSTNAME = os.uname().nodename.split(".")[0] or "micpick-linux"
 
 
 def main():
+    # Wayland 下窗口 app_id 取自 prgname，须与 desktop 文件 id 一致才能让
+    # dock 正确显示图标
+    GLib.set_prgname("micpick")
+    GLib.set_application_name("MicPick")
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(message)s",
