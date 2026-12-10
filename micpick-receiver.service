@@ -1,0 +1,13 @@
+[Unit]
+Description=MicPick Linux receiver (Android phone as microphone via Bluetooth)
+After=pipewire-pulse.socket
+Wants=pipewire-pulse.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/ownprojects/micpick-linux/micpick_receiver.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
