@@ -14,6 +14,8 @@ phone (MicPick APK) ──Bluetooth RFCOMM──▶ receiver ──▶ pacat ─
                                          (BlueZ Profile1)        MicPickSink    "MicPick Microphone"
 ```
 
+![Status panel](docs/screenshots/panel.png)
+
 > **ℹ️ AI-led project.** This project was developed end-to-end by an AI
 > agent; the human owner only took part in functional testing and may not
 > have the capacity to handle issues or review PRs personally. The

@@ -13,6 +13,8 @@
                                     (BlueZ Profile1)       MicPickSink  "MicPick Microphone"
 ```
 
+![状态面板](docs/screenshots/panel.png)
+
 > **ℹ️ 本项目由 AI 主导开发。** 人工仅参与了功能性测试，可能没有能力
 > 处理 issue 或审阅 PR；开发与调试经验已沉淀在
 > [docs/2026-12-10_porting-pitfalls.md](docs/2026-12-10_porting-pitfalls.md)。
