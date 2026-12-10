@@ -96,3 +96,4 @@ no upstream code is included (the upstream repository carries no
 license, so its test vectors are downloaded at runtime rather than
 redistributed, and the icon here is original artwork). MicPick belongs to
 its respective owner; this project is unofficial and not affiliated.
+The [Chinese README](README.zh-CN.md) carries the same notice.
