@@ -124,6 +124,14 @@ readable") or `test -r /dev/input/event*`. Compositor-driven shortcuts
 (GNOME/KDE global hotkeys) are not affected. Details and a no-logout
 workaround: [hotkey bridge notes](docs/2026-12-14_mobile-button-hotkey-bridge.md).
 
+**Audio arrives late, in chunks, and the tail plays ~2× longer than you spoke.**
+Phones share a single 2.4 GHz radio between Wi-Fi and Bluetooth Classic. On a
+crowded 2.4 GHz network the RFCOMM stream can fall well below the ~96 KB/s
+that 48 kHz mono PCM needs, so audio arrives in bursts and the tail drains
+slowly. While streaming, connect the phone to a 5 GHz Wi-Fi network or turn
+its Wi-Fi off. This is phone-side radio sharing — the receiver, PipeWire and
+the PC's own network are not involved.
+
 ## Tests
 
 ```bash

@@ -63,6 +63,18 @@ BlueZ 5 / PipeWire / GNOME(Wayland) desktop.
    phone's logcat (vendor stacks like this test device's log almost
    nothing over logcat).
 
+### 2.4 GHz Wi-Fi shares the radio with Bluetooth Classic
+
+A phone's Wi-Fi and Bluetooth share one 2.4 GHz front end. When the phone
+is associated with a crowded 2.4 GHz network, RFCOMM throughput can
+collapse from the ~96 KB/s needed by 48 kHz mono PCM to 20–40 KB/s:
+frames arrive late and in bursts, capture→PC latency grows into seconds,
+and the tail drains for roughly twice the speaking duration. The
+receiver looks healthy (`RTT` stays in single-digit ms, its feed queue is
+empty) because the phone's sender is being back-pressured. Confirm by
+toggling phone Wi-Fi: off or on 5 GHz it returns to ~100 KB/s. Fix on
+the phone side — use 5 GHz or turn Wi-Fi off while streaming.
+
 ## GTK / GNOME Wayland
 
 10. **`set_keep_above()` and `present()` are no-ops for an already-mapped
