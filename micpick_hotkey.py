@@ -99,6 +99,7 @@ DISPLAY_NAMES = {
 }
 
 DEVICE_NAME = b"MicPick Virtual Keyboard"
+DEVICE_NAME_STR = DEVICE_NAME.decode()
 DEFAULT_KEYS = ["LEFTCTRL", "LEFTMETA"]
 DEFAULT_MAX_HOLD = 120.0
 
@@ -250,6 +251,36 @@ class HotkeyBridge:
         with self._lock:
             self._release_locked()
             self._close_locked()
+
+    def event_node(self):
+        """本虚拟键盘对应的 /dev/input/eventN；设备未创建时返回 None。
+
+        虚拟键盘节点是 root:input 0660，且运行时新建的设备不会像物理键盘
+        那样带登录会话的 ACL——自行读取 /dev/input 的目标软件（voxtype 等）
+        只有在当前会话含 input 组时才读得到。
+        """
+        try:
+            with open("/proc/bus/input/devices", encoding="utf-8",
+                      errors="replace") as f:
+                blocks = f.read().split("\n\n")
+        except OSError:
+            return None
+        for block in reversed(blocks):
+            if f'Name="{DEVICE_NAME_STR}"' not in block:
+                continue
+            for line in block.splitlines():
+                if line.startswith("H:"):
+                    for token in line.split():
+                        if token.startswith("event"):
+                            return "/dev/input/" + token
+        return None
+
+    def session_can_read(self):
+        """None=设备未创建；True/False=当前会话能否读取该节点。"""
+        node = self.event_node()
+        if node is None:
+            return None
+        return os.access(node, os.R_OK)
 
     # ---- 内部：按键注入 ----
     def _ensure_locked(self):

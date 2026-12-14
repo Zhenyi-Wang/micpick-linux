@@ -40,6 +40,7 @@
   "settings.test_row": "测试",
   "settings.test": "测试一下",
   "settings.test_tip": "会真实触发目标程序",
+  "settings.perm_tip": "当前会话读不到虚拟键盘，自行读取 /dev/input 的工具（如 voxtype）会收不到快捷键。请把用户加入 input 组后注销重登一次。详见 README 的常见问题。",
   "settings.advanced": "高级",
   "settings.max_hold": "最长按住",
   "settings.seconds": "秒",

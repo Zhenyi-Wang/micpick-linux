@@ -40,6 +40,7 @@
   "settings.test_row": "Test",
   "settings.test": "Test now",
   "settings.test_tip": "Really triggers the shortcut",
+  "settings.perm_tip": "This session cannot read the virtual keyboard, so tools that read /dev/input directly (e.g. voxtype) will not receive the shortcut. Add your user to the 'input' group, then log out and back in. See README → Troubleshooting.",
   "settings.advanced": "Advanced",
   "settings.max_hold": "Max hold",
   "settings.seconds": "s",

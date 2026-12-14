@@ -278,6 +278,11 @@ class TrayGUI:
         testrow.pack_start(self.lbl_test_tip, False, False, 0)
         grid.attach(testrow, 1, 3, 1, 1)
 
+        self.lbl_perm_tip = Gtk.Label(xalign=0, wrap=True)
+        self.lbl_perm_tip.get_style_context().add_class("dim-label")
+        self.lbl_perm_tip.set_no_show_all(True)
+        grid.attach(self.lbl_perm_tip, 0, 4, 2, 1)
+
         # 高级（默认折叠）
         self.exp_adv = Gtk.Expander()
         adv = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8,
@@ -363,6 +368,7 @@ class TrayGUI:
         self.btn_record.set_label(self.t("settings.record"))
         self.btn_test.set_label(self.t("settings.test"))
         self.lbl_test_tip.set_text(self.t("settings.test_tip"))
+        self.lbl_perm_tip.set_text(self.t("settings.perm_tip"))
         self.exp_adv.set_label(self.t("settings.advanced"))
         self.set_lbl_maxhold.set_text(self.t("settings.max_hold"))
         self.lbl_secs.set_text(self.t("settings.seconds"))
@@ -400,7 +406,18 @@ class TrayGUI:
             self._ui_lock = False
         self._update_keys_button()
         self._update_hotkey_sensitive()
+        self._update_perm_tip()
         self._set_error(self.recv.hotkey.last_error)
+
+    def _update_perm_tip(self):
+        """设备可读性提示：只对自行读 /dev/input 的目标软件有意义。"""
+        lbl = getattr(self, "lbl_perm_tip", None)
+        if lbl is None:
+            return
+        show = (bool(self.recv.hotkey.config["enabled"])
+                and self.recv.hotkey.session_can_read() is False)
+        lbl.set_text(self.t("settings.perm_tip"))
+        lbl.set_visible(show)
 
     def _update_keys_button(self):
         text = micpick_hotkey.display_keys(self._hotkey_keys)
