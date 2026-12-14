@@ -26,6 +26,7 @@ import traceback
 import zlib
 from collections import deque
 
+import micpick_hotkey
 import micpick_version
 
 log = logging.getLogger("micpick")
@@ -525,6 +526,10 @@ class Receiver:
         self.current = None  # 当前 Session
         self.lock = threading.Lock()
         self.quit = threading.Event()
+        # 手机按钮 → 系统快捷键桥接（默认关闭；配置在 config.json）
+        self.hotkey = micpick_hotkey.HotkeyBridge()
+        if not self.hotkey.apply_config(micpick_hotkey.load_saved()):
+            log.warning("快捷键桥接未启用: %s", self.hotkey.last_error)
 
     # ---- BlueZ ProfileManager1（§ SDP 注册 + 连接分发） ----
     PROFILE_XML = """
@@ -705,6 +710,7 @@ class Receiver:
         with self.lock:
             if self.current is sess:
                 self.current = None
+        self.hotkey.on_disconnect()  # 断开时务必抬键，防止修饰键卡住
         sess.close()
         log.info("链路关闭，回到监听（虚拟麦克风保留输出静音）")
 
@@ -829,11 +835,14 @@ class Receiver:
                          f["profile"])
                 sess.send(encode_frame(T_STREAM_START_ACK, encode_stream_start_ack(
                     dict(stream_id=f["stream_id"], status=ST_OK))))
+                # 手机端点了麦克风：按配置的快捷键（仅麦克风类源）
+                self.hotkey.on_stream_start(f["source"])
                 return True
 
             if mtype == T_STREAM_STOP:
                 f = decode_stream_stop(payload)
                 sess.state = "READY"
+                self.hotkey.on_stream_stop()
                 log.info("停止收流 id=%d reason=%d", f["stream_id"], f["reason"])
                 return True
 
@@ -900,6 +909,7 @@ class Receiver:
     def pause_service(self):
         """停止接收：断开手机、注销蓝牙服务；GUI/进程保持存活。"""
         self.paused = True
+        self.hotkey.on_disconnect()
         with self.lock:
             cur = self.current
         if cur is not None:
@@ -990,6 +1000,7 @@ class Receiver:
             loop.run()
         finally:
             self.unregister_profile()
+            self.hotkey.shutdown()
             self.sink.shutdown()
             log.info("已退出")
 

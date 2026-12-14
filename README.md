@@ -2,6 +2,8 @@
 
 [中文说明](README.zh-CN.md)
 
+> Current version: **v0.1.0** — see [CHANGELOG.md](CHANGELOG.md).
+
 Use an Android phone as a **real microphone** for your Linux desktop over
 Bluetooth — fully offline. This is an **unofficial** Linux receiver for
 [MicPick](https://github.com/MahdiyDev/MicPick) (which ships Windows-only);
@@ -31,6 +33,10 @@ phone (MicPick APK) ──Bluetooth RFCOMM──▶ receiver ──▶ pacat ─
 - Phone mic / phone playback audio / mixed stereo, PCM 16–48 kHz.
 - Tray icon + status panel: live input level meter, packet/loss counters,
   latency & RTT.
+- Phone button → system shortcut: pressing the phone's mic button replays
+  a configurable key combo (default `Ctrl+Super`), so any hotkey-driven
+  tool (e.g. push-to-talk voice input) can be triggered remotely. Enable
+  it, record the combo, and pick hold/tap mode in Settings.
 - Start/stop the phone mic, speaker monitor, pause/resume the service —
   all from the tray menu.
 - Auto-reconnect with same-session replacement; self-healing when
@@ -70,9 +76,9 @@ cd micpick-linux
 Tray icon: colored logo = connected, grayscale = waiting. The panel
 (right-click → *Open status panel*) shows state, format, packets,
 latency and a live level meter. *Stop service* pauses receiving while
-keeping the GUI; *Quit MicPick* exits for real. In-app language switch
-at the bottom of the panel; extra languages are drop-in files in
-`i18n/`.
+keeping the GUI; *Quit MicPick* exits for real. The gear button opens
+Settings (hotkey bridge + language); extra languages are drop-in files
+in `i18n/`.
 
 ## Docs
 
@@ -80,6 +86,10 @@ at the bottom of the panel; extra languages are drop-in files in
   while building this: BlueZ `RegisterProfile` uint16 channel gotcha,
   pairing agents, bluetoothd restart handling, PipeWire
   `module-pipe-source` flakiness, Wayland raise/position limits.
+- [Phone-button hotkey bridge](docs/2026-12-14_mobile-button-hotkey-bridge.md)
+  — why ydotool can't be used (voxtype filters injection keyboards), the
+  uinput device design, stuck-modifier guards, and the GNOME shortcut
+  loading gotcha.
 
 ## Tests
 
@@ -97,6 +107,9 @@ vectors (downloaded on first run), plus stream resync checks.
   passthrough.
 - Receiver is "Phase 2" per the protocol spec: statistics only, no
   jitter buffer / PLC (a small bounded queue drops oldest on backlog).
+- Hotkey bridge, hold mode: the combo stays pressed while the phone
+  streams, so avoid typing on the physical keyboard meanwhile. A missed
+  release is guarded by the max-hold timeout (120 s default).
 
 ## License & credits
 

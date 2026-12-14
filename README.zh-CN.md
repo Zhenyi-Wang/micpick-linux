@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+> 当前版本：**v0.1.0**，变更见 [CHANGELOG.md](CHANGELOG.md)。
+
 把 Android 手机当 Linux 桌面的**真实麦克风**用——蓝牙连接、全离线。这是
 [MicPick](https://github.com/MahdiyDev/MicPick)（官方只有 Windows 版）的
 **非官方** Linux 接收端：手机端用原版 MicPick APK 不动，PC 端按其公开的
@@ -23,6 +25,9 @@
 ## 功能
 
 - 系统级虚拟麦克风 **MicPick Microphone**：浏览器、Discord、OBS 等直接选用。
+- **手机按钮联动系统快捷键**：手机点麦克风时转发一组可配置按键（默认
+  `Ctrl+Super`），把任何支持热键的工具（如语音输入）变成“手机遥控”；
+  设置里可开关、录制快捷键、选按住式/点按式。
 - 手机麦克风 / 手机播放音频 / 混合立体声三种源，PCM 16–48 kHz。
 - 托盘图标 + 状态面板：实时输入电平、收包/丢包、延迟与 RTT。
 - 托盘菜单：远程启动/停止手机麦克风、监听到扬声器、暂停/恢复服务。
@@ -58,14 +63,17 @@ cd micpick-linux
 
 托盘图标：彩色 logo = 已连接，灰色 = 待连接。右键菜单可打开状态面板
 （状态、格式、收包/丢包、延迟、实时电平）、启停服务；"停止服务"只暂停
-接收（GUI 保留），真正退出在"退出 MicPick"。面板底部可切换语言；新增
-语言 = 往 `i18n/` 丢一个 json。
+接收（GUI 保留），真正退出在"退出 MicPick"。面板上齿轮按钮打开设置
+（快捷键联动 + 界面语言）；新增语言 = 往 `i18n/` 丢一个 json。
 
 ## 文档
 
 - [移植踩坑实录](docs/2026-12-10_porting-pitfalls.md)——BlueZ
   `RegisterProfile` 的 uint16 通道号坑、配对 agent、bluetoothd 重启处理、
   PipeWire `module-pipe-source` 的坑、Wayland 置顶/定位限制等。
+- [手机按钮热键桥接](docs/2026-12-14_mobile-button-hotkey-bridge.md)——
+  为何不能借 ydotool（voxtype 会过滤注入设备）、uinput 自建设计、
+  卡键兜底，以及 GNOME 自定义快捷键的加载时机坑。
 
 ## 测试
 
@@ -82,6 +90,8 @@ python3 test_protocol.py
 - 无 Windows 版的语音处理（隆隆声滤波/增益），为直通。
 - 接收端按协议 Phase 2 语义实现：只做统计，无抖动缓冲/PLC（内部有界
   队列积压时丢最老）。
+- 快捷键联动（按住式）：手机推流期间组合键保持按下，请避免同时敲物理
+  键盘；漏释放由最长按住时长兜底（默认 120 秒）。
 
 ## 许可与致谢
 
