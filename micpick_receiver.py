@@ -26,6 +26,8 @@ import traceback
 import zlib
 from collections import deque
 
+import micpick_version
+
 log = logging.getLogger("micpick")
 
 # ---------------------------------------------------------------- constants
@@ -58,7 +60,7 @@ CODEC_PCM16 = 0  # 只声明支持 PCM16；OPUS(1) 用 FORMAT_UNSUPPORTED 拒绝
 RATE_MASK = 0b1111  # 16000/24000/44100/48000 全接
 AUDIO_SOURCE_NAME = "MicPick"      # virtual-source 的源名（实际节点为 output.MicPick）
 AUDIO_SINK_NAME = "MicPickSink"    # 喂音频的 null-sink
-APP_VERSION = "0.3.0-linux.1"
+APP_VERSION = micpick_version.__version__  # 协议 HELLO / HELLO_ACK 报告的接收端版本
 
 # 4 s 无有效帧判对端死亡；PING 每 1 s；STATS 每 1 s；HELLO 等 3 s
 DEAD_AFTER = 4.0
@@ -996,6 +998,9 @@ HOSTNAME = os.uname().nodename.split(".")[0] or "micpick-linux"
 
 
 def main():
+    if "--version" in sys.argv[1:] or "-V" in sys.argv[1:]:
+        print(f"micpick-receiver {micpick_version.__version__}")
+        return
     # Wayland 下窗口 app_id 取自 prgname，须与 desktop 文件 id 一致才能让
     # dock 正确显示图标
     GLib.set_prgname("micpick")
