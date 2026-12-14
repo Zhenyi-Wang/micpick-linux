@@ -88,6 +88,24 @@ systemctl --user restart micpick-receiver
   为何不能借 ydotool（voxtype 会过滤注入设备）、uinput 自建设计、
   卡键兜底，以及 GNOME 自定义快捷键的加载时机坑。
 
+## 常见问题
+
+**手机按键在目标软件里没反应（如 voxtype、keyd）。**
+热键桥接通过运行时新建的 uinput 键盘（`MicPick Virtual Keyboard`，
+`root:input 0660`）注入按键。直接读 `/dev/input` 的工具要求运行用户属于
+`input` 组才能打开它——物理键盘通常没事，因为登录会话给了它们 ACL，
+而运行时新建的虚拟设备拿不到。把自己加入组并**彻底注销重登**（只重启
+服务不够，旧会话的组不会更新）：
+
+```bash
+sudo usermod -aG input "$USER"
+```
+
+之后用 `voxtype doctor`（"Input: N of N input devices readable"）或
+`test -r /dev/input/event*` 验证。走合成器全局快捷键（GNOME/KDE）的
+工具不受影响。排查细节和免重登的临时做法见
+[热键桥接笔记](docs/2026-12-14_mobile-button-hotkey-bridge.md)。
+
 ## 测试
 
 ```bash

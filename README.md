@@ -104,6 +104,26 @@ systemctl --user restart micpick-receiver
   uinput device design, stuck-modifier guards, and the GNOME shortcut
   loading gotcha.
 
+## Troubleshooting
+
+**The phone button does nothing in my hotkey tool (voxtype, keyd, …).**
+The bridge injects keys through a uinput keyboard created at runtime
+(`MicPick Virtual Keyboard`, `root:input 0660`). Tools that read
+`/dev/input` directly can only open it if the user they run as is in the
+`input` group — physical keyboards usually look fine because the login
+session grants them an ACL, which later-created virtual devices never get.
+Add yourself to the group and **fully log out and back in** (restarting
+the service is not enough; a stale session keeps the old groups):
+
+```bash
+sudo usermod -aG input "$USER"
+```
+
+Verify afterwards with `voxtype doctor` ("Input: N of N input devices
+readable") or `test -r /dev/input/event*`. Compositor-driven shortcuts
+(GNOME/KDE global hotkeys) are not affected. Details and a no-logout
+workaround: [hotkey bridge notes](docs/2026-12-14_mobile-button-hotkey-bridge.md).
+
 ## Tests
 
 ```bash

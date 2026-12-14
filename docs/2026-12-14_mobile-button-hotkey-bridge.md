@@ -58,6 +58,47 @@ voxtype 毫无反应。
 当前覆盖：手机停止推流、蓝牙断线、暂停服务、退出信号、最大按住时长
 （默认 120 秒）。进程崩溃时内核会随 uinput 设备销毁自动释放。
 
+### 5. 消费端（voxtype）必须能读到虚拟键盘
+
+设备创建成功、按键也写进去了，但 voxtype 仍没反应——先查读取权限，
+别急着怀疑注入逻辑。虚拟键盘节点是 `root:input 0660`，运行时新建的
+节点不会像物理键盘那样带登录会话的 ACL（`getfacl` 看不到 `user:zhenyi`），
+只有 `input` 组能读。
+
+典型现场（mib，2026-12-14）：`getent group input` 显示用户在组里，但
+`usermod -aG input` 是在登录之后执行的，当前会话的 systemd user manager
+没带上这个组，voxtype 进程的 `Groups:` 里没有 995。物理键盘能触发
+（有 ACL），MicPick 虚拟键盘不行。
+
+排查：
+
+```bash
+vpid=$(systemctl --user show -p MainPID --value voxtype.service)
+grep '^Groups' /proc/$vpid/status     # 有没有 input 组（通常 gid 995）
+grep -E '^(Gid|Groups)' /proc/$vpid/status
+ls -l /dev/input/event* | grep -v '^.*+ '   # 新建的虚拟节点没有 ACL
+voxtype doctor                          # "Input: N of M input devices readable"
+```
+
+修复（任选其一）：
+
+- 注销重登一次，会话就会带上 `input` 组；
+- 不想重登：给 voxtype 套一层 `sg input`（当前采用的做法）：
+
+  ```ini
+  # ~/.config/systemd/user/voxtype.service.d/input-group.conf
+  [Service]
+  ExecStart=
+  ExecStart=/usr/bin/sg input -c "/usr/bin/voxtype -q daemon"
+  ```
+
+  注意 `sg` 只改 egid、不加补充组，`/proc/<pid>/status` 的 `Groups:` 里
+  仍看不到 995——看 `Gid:` 才对；此时 `/proc/<pid>/fd` 因凭证变更变成
+  不可读（dumpable=0），验证要靠功能而非 fd 列表。
+
+验证快捷键桥接端到端是否通：创建桥接（会新建设备）→ voxtype 经 inotify
+打开 → 按下后 `voxtype status` 应为 `recording`，松开回 `idle`。
+
 ## 验证
 
 ```bash
