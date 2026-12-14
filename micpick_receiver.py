@@ -217,9 +217,11 @@ def decode_stats(p):
                 bytes_per_sec=bps, latency_us=lat, rtt_us=rtt, buffer_ms=buf)
 
 def encode_stats(f):
+    # rtt_us 在首个 PONG 前是 -1（未知），而 wire 上是 u32：发送时归零，
+    # 否则 struct.pack 抛错会带崩整个读线程。
     return struct.pack("<HIIIiIH", f["stream_id"], f["packets_received"],
                        f["packets_lost"], f["bytes_per_sec"], f["latency_us"],
-                       f["rtt_us"], f["buffer_ms"])
+                       max(0, f["rtt_us"]), f["buffer_ms"])
 
 def decode_bye(p):
     return dict(reason=p[0])
@@ -391,6 +393,11 @@ class AudioPipe:
             self._q.append(pcm)
             self._cv.notify()
 
+    def backlog_bytes(self):
+        """待 pacat 消费的音频积压（字节）。"""
+        with self._cv:
+            return sum(len(b) for b in self._q)
+
     def _kill_proc(self):
         if self._proc is not None and self._proc.poll() is None:
             try:
@@ -465,6 +472,7 @@ class Session:
         self.last_frame = time.monotonic()
         self.last_ping = time.monotonic()
         self.last_stats = time.monotonic()
+        self.last_audio_log = 0.0  # 流统计日志节流（每 5 s 一行）
         self.ping_id = 0
         self.sent_pings = {}  # id -> t1（本地单调 ns）
         self.rx_packets = 0
@@ -748,6 +756,13 @@ class Receiver:
                         buffer_ms=0))))
                 except OSError:
                     return
+                if now - sess.last_audio_log >= 5.0:
+                    sess.last_audio_log = now
+                    log.info("流统计: rx=%d lost=%d bps=%d lat=%dms rtt=%dms "
+                             "积压=%dB", sess.rx_packets, sess.lost_packets,
+                             sess.bytes_per_sec(), sess.latency_us // 1000,
+                             max(0, sess.rtt_us) // 1000,
+                             self.sink.backlog_bytes())
 
             r, _, _ = select.select([sess.fd], [], [], 0.2)
             if not r:
