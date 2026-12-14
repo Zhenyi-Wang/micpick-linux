@@ -80,6 +80,19 @@ keeping the GUI; *Quit MicPick* exits for real. The gear button opens
 Settings (hotkey bridge + language); extra languages are drop-in files
 in `i18n/`.
 
+## Updating
+
+The Settings window can check for new releases and update in place. An
+in-app update requires a clean git checkout: it runs `git pull --ff-only`
+and restarts the service (the phone mic briefly disconnects).
+
+Manual update:
+
+```bash
+git pull
+systemctl --user restart micpick-receiver
+```
+
 ## Docs
 
 - [Porting pitfalls](docs/2026-12-10_porting-pitfalls.md) — the traps hit

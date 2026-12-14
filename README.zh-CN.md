@@ -66,6 +66,19 @@ cd micpick-linux
 接收（GUI 保留），真正退出在"退出 MicPick"。面板上齿轮按钮打开设置
 （快捷键联动 + 界面语言）；新增语言 = 往 `i18n/` 丢一个 json。
 
+## 更新
+
+设置窗口底部可检查新版本；发现新版本后可一键更新。更新要求当前是
+git 仓库且工作区干净，会执行 `git pull --ff-only` 并重启服务
+（手机麦克风会短暂断开）。
+
+手动更新：
+
+```bash
+git pull
+systemctl --user restart micpick-receiver
+```
+
 ## 文档
 
 - [移植踩坑实录](docs/2026-12-10_porting-pitfalls.md)——BlueZ

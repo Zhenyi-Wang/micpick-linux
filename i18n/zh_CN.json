@@ -51,5 +51,19 @@
   "settings.rec.cancel": "取消",
   "settings.hotkey_section_tip": "用途：在手机上点 MicPick 的麦克风按钮时，自动帮你按下这个快捷键。适合把语音输入工具（比如 voxtype）变成手机遥控——手机点一下开始说话，再点一下，文字直接出现在电脑光标处。",
   "settings.start_minimized": "启动时最小化",
-  "settings.start_minimized_tip": "开机自启时不弹出状态面板，只保留托盘图标。"
+  "settings.start_minimized_tip": "开机自启时不弹出状态面板，只保留托盘图标。",
+  "settings.check_update": "检查更新",
+  "settings.checking": "检查中…",
+  "settings.latest": "已是最新 v%s",
+  "settings.new_version": "发现新版本 %s",
+  "settings.update_now": "立即更新",
+  "settings.check_failed": "无法检查更新",
+  "settings.no_tags": "远端还没有发布版本",
+  "settings.update_confirm_title": "确认更新",
+  "settings.update_confirm_body": "将执行 git pull 并重启服务，手机麦克风会短暂断开。继续吗？",
+  "settings.updating": "更新中…",
+  "settings.update_done": "已更新，正在重启服务…",
+  "settings.update_failed": "更新失败：%s",
+  "settings.update_dirty": "有未提交改动，请手动更新：git pull && systemctl --user restart micpick-receiver",
+  "settings.update_not_git": "当前不是 git 仓库，请手动更新。"
 }

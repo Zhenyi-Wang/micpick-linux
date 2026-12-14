@@ -7,6 +7,7 @@
 """
 
 import os
+import threading
 
 import gi
 gi.require_version("Gtk", "3.0")
@@ -15,6 +16,7 @@ from gi.repository import Gtk, Gdk, GLib, AyatanaAppIndicator3  # noqa: E402
 
 import i18n  # noqa: E402
 import micpick_hotkey  # noqa: E402
+import micpick_update  # noqa: E402
 import micpick_version  # noqa: E402
 
 ICON_IDLE = "micpick-idle"  # 灰度版（项目 assets/ 目录）
@@ -218,7 +220,7 @@ class TrayGUI:
 
     def _build_settings(self):
         w = Gtk.Window()
-        w.set_default_size(400, 480)
+        w.set_default_size(400, 540)
         w.set_resizable(False)
         w.set_transient_for(self.win)
         w.connect("delete-event", lambda *_: w.hide_on_delete() or True)
@@ -315,16 +317,32 @@ class TrayGUI:
         self.lbl_err.set_no_show_all(True)
         box.add(self.lbl_err)
 
-        # 底部：版本号 + 关闭
-        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        box.add(Gtk.Separator())
+
+        # 版本与更新
+        upd_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.lbl_version = Gtk.Label(xalign=0,
                                      label=f"MicPick v{micpick_version.__version__}")
         self.lbl_version.get_style_context().add_class("dim-label")
-        self.btn_close = Gtk.Button()
+        self.btn_check = Gtk.Button()
+        self.btn_check.connect("clicked", self._on_check_update)
+        upd_row.pack_start(self.lbl_version, False, False, 0)
+        upd_row.pack_end(self.btn_check, False, False, 0)
+        box.add(upd_row)
+
+        act_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.lbl_update = Gtk.Label(xalign=0, wrap=True)
+        self.lbl_update.get_style_context().add_class("dim-label")
+        self.btn_apply = Gtk.Button()
+        self.btn_apply.connect("clicked", self._on_apply_update)
+        self.btn_apply.set_no_show_all(True)
+        act_row.pack_start(self.lbl_update, False, False, 0)
+        act_row.pack_end(self.btn_apply, False, False, 0)
+        box.add(act_row)
+
+        self.btn_close = Gtk.Button(halign=Gtk.Align.END)
         self.btn_close.connect("clicked", lambda *_: w.hide())
-        bottom.pack_start(self.lbl_version, False, False, 0)
-        bottom.pack_end(self.btn_close, False, False, 0)
-        box.add(bottom)
+        box.add(self.btn_close)
 
         self.settings_win = w
         self._retranslate_settings()
@@ -353,6 +371,8 @@ class TrayGUI:
         self.set_lbl_minimized.set_tooltip_text(
             self.t("settings.start_minimized_tip"))
         self.btn_close.set_label(self.t("settings.close"))
+        self.btn_check.set_label(self.t("settings.check_update"))
+        self.btn_apply.set_label(self.t("settings.update_now"))
 
         self._ui_lock = True
         try:
@@ -492,6 +512,75 @@ class TrayGUI:
             self._hotkey_keys = state["last"]
             self._update_keys_button()
             self._apply_hotkey_config()
+
+    # ---- 版本检查与更新 ----
+    def _on_check_update(self, *_):
+        self.btn_check.set_sensitive(False)
+        self.btn_apply.set_visible(False)
+        self.lbl_update.set_text(self.t("settings.checking"))
+        threading.Thread(target=self._check_worker, daemon=True).start()
+
+    def _check_worker(self):
+        try:
+            latest = micpick_update.latest_tag()
+        except Exception:
+            GLib.idle_add(self._check_done, None, True)
+            return
+        GLib.idle_add(self._check_done, latest, False)
+
+    def _check_done(self, latest, failed):
+        self.btn_check.set_sensitive(True)
+        if failed:
+            self.lbl_update.set_text(self.t("settings.check_failed"))
+            return
+        cur = micpick_version.__version__
+        if latest is None:
+            self.lbl_update.set_text(self.t("settings.no_tags"))
+            return
+        if micpick_update.compare(latest, cur) > 0:
+            self.lbl_update.set_text(self.t("settings.new_version") % latest)
+            self.btn_apply.set_visible(True)
+        else:
+            self.lbl_update.set_text(self.t("settings.latest") % cur)
+
+    def _on_apply_update(self, *_):
+        d = Gtk.MessageDialog(transient_for=self.settings_win, modal=True,
+                              message_type=Gtk.MessageType.QUESTION,
+                              buttons=Gtk.ButtonsType.OK_CANCEL)
+        d.set_title(self.t("settings.update_confirm_title"))
+        d.set_text(self.t("settings.update_confirm_body"))
+        resp = d.run()
+        d.destroy()
+        if resp != Gtk.ResponseType.OK:
+            return
+        self.btn_check.set_sensitive(False)
+        self.btn_apply.set_sensitive(False)
+        self.lbl_update.set_text(self.t("settings.updating"))
+        threading.Thread(target=self._update_worker, daemon=True).start()
+
+    def _update_worker(self):
+        ok, detail = micpick_update.pull()
+        if not ok:
+            GLib.idle_add(self._update_failed, detail)
+            return
+        GLib.idle_add(self._update_restart)
+
+    def _update_failed(self, detail):
+        self.btn_check.set_sensitive(True)
+        self.btn_apply.set_sensitive(True)
+        if detail == "not_git":
+            self.lbl_update.set_text(self.t("settings.update_not_git"))
+        elif detail == "dirty":
+            self.lbl_update.set_text(self.t("settings.update_dirty"))
+        else:
+            self.lbl_update.set_text(self.t("settings.update_failed") % detail)
+
+    def _update_restart(self):
+        self.lbl_update.set_text(self.t("settings.update_done"))
+        if not micpick_update.restart_service():
+            self.lbl_update.set_text(self.t("settings.update_failed")
+                                     % "systemctl --user restart")
+        return False
 
     # ---- 服务开关状态（按钮/菜单随状态切换） ----
     def _refresh_service_controls(self, s):

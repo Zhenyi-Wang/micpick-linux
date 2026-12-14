@@ -51,5 +51,19 @@
   "settings.rec.cancel": "Cancel",
   "settings.hotkey_section_tip": "Use case: when you tap MicPick's mic button on the phone, this shortcut is pressed for you. Useful for turning a voice-input tool (e.g. voxtype) into a phone remote: tap once to talk, and the text lands at your cursor on the computer.",
   "settings.start_minimized": "Start minimized",
-  "settings.start_minimized_tip": "Don't open the status panel on startup; keep only the tray icon."
+  "settings.start_minimized_tip": "Don't open the status panel on startup; keep only the tray icon.",
+  "settings.check_update": "Check for updates",
+  "settings.checking": "Checking…",
+  "settings.latest": "Up to date (v%s)",
+  "settings.new_version": "%s available",
+  "settings.update_now": "Update now",
+  "settings.check_failed": "Couldn't check for updates",
+  "settings.no_tags": "No releases published yet",
+  "settings.update_confirm_title": "Confirm update",
+  "settings.update_confirm_body": "This runs git pull and restarts the service; the phone mic will briefly disconnect. Continue?",
+  "settings.updating": "Updating…",
+  "settings.update_done": "Updated. Restarting service…",
+  "settings.update_failed": "Update failed: %s",
+  "settings.update_dirty": "Local changes present. Update manually: git pull && systemctl --user restart micpick-receiver",
+  "settings.update_not_git": "Not a git checkout. Update manually."
 }
